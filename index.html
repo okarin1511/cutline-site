@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutline: version control for video edits</title>
+<meta name="description" content="Edit, sound, color and graphics each work on their own branch of the timeline. Cutline merges them, shows exactly what changed, and gets sponsor sign-off on the exact cut.">
+<meta property="og:title" content="Cutline: version control for video edits">
+<meta property="og:description" content="Branch, merge and approve timelines. Built for Final Cut teams. Your media never leaves your storage.">
+<meta property="og:image" content="img/since.webp">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0d10; --panel: #131419; --line: #25262d; --text: #e4e4e7; --muted: #a1a1aa; --dim: #71717a;
+    --picture: #60a5fa; --dialog: #fbbf24; --music: #c084fc; --graphics: #22d3ee; --color: #fb923c; --sfx: #f472b6;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; text-decoration: none; }
+  .brand svg { width: 28px; height: 28px; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid var(--line); transition: background .15s, border-color .15s; }
+  .btn:hover { border-color: #3f3f46; background: #18181b; }
+  .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn.primary:hover { background: #fff; }
+
+  .hero { padding: 72px 0 40px; text-align: center; }
+  .pill { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; margin-bottom: 28px; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--dialog); }
+  h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; }
+  h1 .cut { position: relative; white-space: nowrap; }
+  h1 .cut::after { content: ""; position: absolute; left: 50%; top: -6%; bottom: -10%; width: 4px; border-radius: 2px; background: var(--dialog); transform: translateX(-50%) rotate(8deg); }
+  .lede { max-width: 640px; margin: 24px auto 0; font-size: 19px; color: var(--muted); }
+  .ctas { display: flex; gap: 12px; justify-content: center; margin-top: 36px; flex-wrap: wrap; }
+
+  .lanes { display: grid; gap: 6px; max-width: 560px; margin: 56px auto 0; }
+  .lane { display: flex; gap: 6px; height: 14px; }
+  .lane span { border-radius: 3px; opacity: .9; }
+
+  .shot { margin: 56px auto 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 40px 120px -40px rgba(96,165,250,.25); }
+  .caption { text-align: center; color: var(--dim); font-size: 14px; margin-top: 14px; }
+
+  section { padding: 96px 0 0; }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.025em; line-height: 1.15; font-weight: 700; max-width: 760px; }
+  .sub { color: var(--muted); font-size: 18px; margin-top: 14px; max-width: 680px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card h3 { font-size: 17px; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .card .bar { width: 28px; height: 4px; border-radius: 2px; margin-bottom: 16px; }
+
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  .step { border-top: 2px solid var(--line); padding-top: 18px; }
+  .step::before { counter-increment: s; content: "0" counter(s); font-family: "JetBrains Mono", monospace; color: var(--dim); font-size: 13px; }
+  .step h3 { font-size: 17px; margin: 6px 0; }
+  .step p { color: var(--muted); font-size: 15px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1.35fr; gap: 48px; align-items: center; }
+  .split .shot { margin: 0; }
+  ul.checks { list-style: none; padding: 0; margin-top: 22px; display: grid; gap: 10px; }
+  ul.checks li { padding-left: 26px; position: relative; color: var(--muted); }
+  ul.checks li::before { content: ""; position: absolute; left: 0; top: 9px; width: 12px; height: 7px; border-left: 2px solid var(--graphics); border-bottom: 2px solid var(--graphics); transform: rotate(-45deg); }
+
+  .storage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .stat b { display: block; font-size: 30px; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 15px; }
+
+  .nle { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .nle div { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-weight: 600; }
+  .nle small { display: block; font-weight: 400; color: var(--dim); font-size: 13px; }
+
+  .final { text-align: center; padding: 120px 0 96px; }
+  .final h2 { margin: 0 auto; }
+  .final .sub { margin: 14px auto 0; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--dim); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .grid, .storage { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .split { grid-template-columns: 1fr; gap: 28px; }
+    .hero { padding-top: 40px; }
+    section { padding-top: 72px; }
+  }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } nav .btn { padding: 8px 12px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="64" y="64" width="896" height="896" rx="200" fill="#18181b"/><rect x="200" y="330" width="260" height="110" rx="24" fill="#60a5fa"/><rect x="564" y="330" width="260" height="110" rx="24" fill="#60a5fa"/><rect x="200" y="584" width="380" height="110" rx="24" fill="#c084fc"/><rect x="684" y="584" width="140" height="110" rx="24" fill="#c084fc"/><rect x="497" y="230" width="30" height="564" rx="15" fill="#fbbf24"/></svg>Cutline</a>
+    <a class="btn" href="mailto:aseem.khandekar@gmail.com?subject=Cutline%20early%20access">Request early access</a>
+  </nav>
+
+  <header class="hero">
+    <div class="pill"><i></i>Early access for Final Cut teams</div>
+    <h1>Version control<br>for video <span class="cut">edits</span></h1>
+    <p class="lede">Edit, sound, color and graphics each work on their own branch of the timeline. Cutline merges them, shows exactly what changed, and gets sponsor sign-off on the exact cut.</p>
+    <div class="ctas">
+      <a class="btn primary" href="mailto:aseem.khandekar@gmail.com?subject=Cutline%20early%20access">Request early access</a>
+      <a class="btn" href="#how">See how it works</a>
+    </div>
+    <div class="lanes" aria-hidden="true">
+      <div class="lane"><span style="flex:3;background:var(--picture)"></span><span style="flex:2;background:var(--picture)"></span><span style="flex:4;background:var(--picture)"></span><span style="flex:2;background:var(--picture)"></span></div>
+      <div class="lane"><span style="flex:1"></span><span style="flex:2;background:var(--graphics)"></span><span style="flex:5"></span><span style="flex:2;background:var(--graphics)"></span><span style="flex:1"></span></div>
+      <div class="lane"><span style="flex:5;background:var(--dialog)"></span><span style="flex:4;background:var(--dialog)"></span><span style="flex:2;background:var(--dialog)"></span></div>
+      <div class="lane"><span style="flex:11;background:var(--music)"></span></div>
+    </div>
+    <div class="shot"><img src="img/since.webp" width="1800" height="563" alt="Cutline comparing the sponsor-approved cut to the latest version: one change, sponsor read trimmed by 1.5 seconds, highlighted on the timeline"></div>
+    <p class="caption">The sponsor approved v3. Since then: one change, and Cutline takes you straight to it.</p>
+  </header>
+
+  <section>
+    <h2>The cut always changes after the handoff.</h2>
+    <p class="sub">Sound mixes to one version, graphics animate to another, and the editor is already on a third. Today that means re-conforming by hand and hoping nothing slipped.</p>
+    <div class="grid">
+      <div class="card"><div class="bar" style="background:var(--music)"></div><h3>Work gets redone</h3><p>A 4 second trim at the top shifts every music cue, title and grade downstream. Someone rebuilds it by hand.</p></div>
+      <div class="card"><div class="bar" style="background:var(--sfx)"></div><h3>Reviewers rewatch everything</h3><p>The sponsor approved v3. v4 arrives and they watch all 12 minutes again to find what moved.</p></div>
+      <div class="card"><div class="bar" style="background:var(--color)"></div><h3>Versions live in file names</h3><p>Review_v12_FINAL_final2. Nobody is sure which one the client signed off on.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>Branch, merge, approve. Like code, built for timelines.</h2>
+    <p class="sub">Cutline understands clips, lanes, trims, grades and gain, not just files. So it can merge the work, not just pick a winner.</p>
+    <div class="steps">
+      <div class="step"><h3>Snapshot</h3><p>Export from Final Cut and Cutline records the timeline as a version. Every element is kept, including titles and keyframes.</p></div>
+      <div class="step"><h3>Branch</h3><p>Edit, sound, color and graphics each get their own branch, so nobody waits for anyone.</p></div>
+      <div class="step"><h3>Merge</h3><p>Clip-level, ripple-aware merges. Conflicts only when two people change the same clip, and you pick a side.</p></div>
+      <div class="step"><h3>Approve</h3><p>Send a review link for the exact cut. Sponsors comment, approve, and see only what changed since.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split">
+      <div>
+        <h2>Merges that know what a clip is.</h2>
+        <p class="sub">The editor trims the verdict while sound extends the VO. Cutline merges everything else automatically and asks about the one clip both of them touched.</p>
+        <ul class="checks">
+          <li>Trims ripple without breaking connected titles and music</li>
+          <li>Color, gain and effects merge separately from the edit</li>
+          <li>Export the result as a new Final Cut project</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/merge.webp" width="1800" height="825" alt="Cutline merge view showing one conflict on verdict VO 2 with Keep main and Take sound-fix options" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split">
+      <div>
+        <h2>Sponsor sign-off on the exact cut.</h2>
+        <p class="sub">A link, no login, no install. The sponsor watches, comments at the frame, and approves. When the next version arrives, you know exactly what changed since their approval.</p>
+        <ul class="checks">
+          <li>Each link is pinned to one version and can be revoked</li>
+          <li>Sponsors only see their own threads, never your internal notes</li>
+          <li>Comments stay attached to the clip, even when the cut moves</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/review.webp" width="1800" height="1125" alt="Cutline sponsor review page with video player, timeline, a sponsor comment and Approve this version button" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Your media never leaves your storage.</h2>
+    <p class="sub">Cutline tracks the timeline, not the footage. Originals stay on your NAS or SAN, identified by fingerprint, so full history costs almost nothing.</p>
+    <div class="storage">
+      <div class="stat"><b>~150 KB</b><span>a 12 minute timeline version</span></div>
+      <div class="stat"><b>0 bytes</b><span>of raw footage uploaded</span></div>
+      <div class="stat"><b>Every version</b><span>kept, deduplicated, one click to compare</span></div>
+    </div>
+    <div class="nle">
+      <div>Final Cut Pro<small>First, in early access</small></div>
+      <div>Premiere Pro<small>Planned</small></div>
+      <div>DaVinci Resolve<small>Planned</small></div>
+      <div>Mac app<small>Windows later</small></div>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Building it with real editing teams.</h2>
+    <p class="sub">Cutline is early. If your team edits in Final Cut and hands work between editors, sound, graphics and sponsors, we would love to build it around how you work.</p>
+    <div class="ctas"><a class="btn primary" href="mailto:aseem.khandekar@gmail.com?subject=Cutline%20early%20access">Request early access</a></div>
+  </div>
+</div>
+<footer>
+  <div class="wrap"><span>© 2026 Cutline</span><a href="mailto:aseem.khandekar@gmail.com">aseem.khandekar@gmail.com</a></div>
+</footer>
+</body>
+</html>
