@@ -92,22 +92,23 @@
     .hero { padding-top: 40px; }
     section { padding-top: 72px; }
   }
-  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } nav .btn { padding: 8px 12px; font-size: 14px; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } nav .btn { padding: 8px 12px; font-size: 14px; } .nav-gh { display: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
     <a class="brand" href="#"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="64" y="64" width="896" height="896" rx="200" fill="#18181b"/><rect x="200" y="330" width="260" height="110" rx="24" fill="#60a5fa"/><rect x="564" y="330" width="260" height="110" rx="24" fill="#60a5fa"/><rect x="200" y="584" width="380" height="110" rx="24" fill="#c084fc"/><rect x="684" y="584" width="140" height="110" rx="24" fill="#c084fc"/><rect x="497" y="230" width="30" height="564" rx="15" fill="#fbbf24"/></svg>Cutline</a>
-    <a class="btn" href="mailto:aseem.khandekar@gmail.com?subject=Cutline%20early%20access">Request early access</a>
+    <span class="ctas" style="margin:0;gap:8px;flex-wrap:nowrap"><a class="btn nav-gh" href="https://github.com/okarin1511/cutline">GitHub</a><a class="btn" href="mailto:aseem.khandekar@gmail.com?subject=Cutline%20early%20access">Request early access</a></span>
   </nav>
 
   <header class="hero">
-    <div class="pill"><i></i>Early access for Final Cut teams</div>
+    <div class="pill"><i></i>Open source. Early access for Final Cut teams</div>
     <h1>Version control<br>for video <span class="cut">edits</span></h1>
     <p class="lede">Edit, sound, color and graphics each work on their own branch of the timeline. Cutline merges them, shows exactly what changed, and gets sponsor sign-off on the exact cut.</p>
     <div class="ctas">
       <a class="btn primary" href="mailto:aseem.khandekar@gmail.com?subject=Cutline%20early%20access">Request early access</a>
+      <a class="btn" href="https://github.com/okarin1511/cutline">View on GitHub</a>
       <a class="btn" href="#how">See how it works</a>
     </div>
     <div class="lanes" aria-hidden="true">
@@ -190,11 +191,12 @@
   <div class="final">
     <h2>Building it with real editing teams.</h2>
     <p class="sub">Cutline is early. If your team edits in Final Cut and hands work between editors, sound, graphics and sponsors, we would love to build it around how you work.</p>
-    <div class="ctas"><a class="btn primary" href="mailto:aseem.khandekar@gmail.com?subject=Cutline%20early%20access">Request early access</a></div>
+    <p class="sub">Cutline is open source. Run it yourself for free, or use the hosted version when it launches. Reviewers are always free.</p>
+    <div class="ctas"><a class="btn primary" href="mailto:aseem.khandekar@gmail.com?subject=Cutline%20early%20access">Request early access</a><a class="btn" href="https://github.com/okarin1511/cutline">View on GitHub</a></div>
   </div>
 </div>
 <footer>
-  <div class="wrap"><span>© 2026 Cutline</span><a href="mailto:aseem.khandekar@gmail.com">aseem.khandekar@gmail.com</a></div>
+  <div class="wrap"><span>© 2026 Cutline</span><span class="ctas" style="margin:0"><a href="https://github.com/okarin1511/cutline">GitHub</a><a href="https://dev.to/okarin1511/i-tried-to-build-git-for-video-edits-heres-the-hard-part-24oo">Blog</a><a href="mailto:aseem.khandekar@gmail.com">aseem.khandekar@gmail.com</a></span></div>
 </footer>
 </body>
 </html>
